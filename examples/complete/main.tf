@@ -81,7 +81,7 @@ module "terraform-aws-agentcore" {
       container_source_path = "../basic-container-runtime/src"
       description           = "Container-based agent runtime with STRANDS"
       environment_variables = {
-        MODEL_ID = "anthropic.claude-3-sonnet-20240229-v1:0"
+        MODEL_ID = "global.anthropic.claude-sonnet-4-5-20250929-v1:0"
       }
       create_endpoint = true
       tags = {

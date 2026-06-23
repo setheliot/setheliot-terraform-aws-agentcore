@@ -72,7 +72,7 @@ data "aws_iam_policy_document" "runtime_policy" {
       "logs:CreateLogStream",
       "logs:PutLogEvents"
     ]
-    resources = ["arn:aws:logs:*:*:log-group:/aws/bedrock/agentcore/*"]
+    resources = ["arn:aws:logs:*:*:log-group:/aws/bedrock-agentcore/*"]
   }
 
   statement {
@@ -113,6 +113,38 @@ data "aws_iam_policy_document" "runtime_policy" {
     actions = [
       "bedrock-agentcore:GetWorkloadIdentityToken",
       "bedrock-agentcore:RefreshWorkloadIdentityToken"
+    ]
+    resources = ["*"]
+  }
+
+  statement {
+    sid    = "AllowMemoryEvents"
+    effect = "Allow"
+    actions = [
+      "bedrock-agentcore:CreateEvent",
+      "bedrock-agentcore:ListEvents",
+      "bedrock-agentcore:GetEvent",
+      "bedrock-agentcore:DeleteEvent",
+      "bedrock-agentcore:ListActors",
+      "bedrock-agentcore:ListSessions",
+      "bedrock-agentcore:ListMemoryRecords",
+      "bedrock-agentcore:GetMemoryRecord",
+      "bedrock-agentcore:RetrieveMemoryRecords",
+    ]
+    resources = ["arn:aws:bedrock-agentcore:*:*:memory/*"]
+  }
+
+  statement {
+    sid    = "AllowBrowserUse"
+    effect = "Allow"
+    actions = [
+      "bedrock-agentcore:StartBrowserSession",
+      "bedrock-agentcore:StopBrowserSession",
+      "bedrock-agentcore:GetBrowserSession",
+      "bedrock-agentcore:UpdateBrowserStream",
+      "bedrock-agentcore:ConnectBrowserAutomationStream",
+      "bedrock-agentcore:ConnectBrowserLiveViewStream",
+      "bedrock-agentcore:ListBrowserSessions",
     ]
     resources = ["*"]
   }
@@ -477,7 +509,7 @@ data "aws_iam_policy_document" "browser_policy" {
       "logs:CreateLogStream",
       "logs:PutLogEvents"
     ]
-    resources = ["arn:aws:logs:*:*:log-group:/aws/bedrock/agentcore/*"]
+    resources = ["arn:aws:logs:*:*:log-group:/aws/bedrock-agentcore/*"]
   }
 
   dynamic "statement" {
@@ -552,6 +584,6 @@ data "aws_iam_policy_document" "code_interpreter_policy" {
       "logs:CreateLogStream",
       "logs:PutLogEvents"
     ]
-    resources = ["arn:aws:logs:*:*:log-group:/aws/bedrock/agentcore/*"]
+    resources = ["arn:aws:logs:*:*:log-group:/aws/bedrock-agentcore/*"]
   }
 }

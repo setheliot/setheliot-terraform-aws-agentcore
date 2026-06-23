@@ -68,8 +68,17 @@ resource "awscc_bedrockagentcore_runtime" "runtime_container" {
     } : null
   }
 
-  environment_variables = each.value.environment_variables
-  tags                  = merge(local.merged_tags, each.value.tags)
+  # Inject resource IDs so app code can address resources by their stable
+  # logical name (the key in var.memories / var.browsers / ...).
+  # User-supplied env vars take precedence on key collision.
+  environment_variables = merge(
+    {
+      MEMORIES = jsonencode(local.debug_memories)
+      BROWSERS = jsonencode(local.debug_browsers)
+    },
+    each.value.environment_variables,
+  )
+  tags = merge(local.merged_tags, each.value.tags)
 
   depends_on = [
     terraform_data.build_trigger_container,
@@ -91,6 +100,13 @@ resource "awscc_bedrockagentcore_runtime_endpoint" "runtime" {
   agent_runtime_id = try(
     awscc_bedrockagentcore_runtime.runtime_code[each.key].agent_runtime_id,
     awscc_bedrockagentcore_runtime.runtime_container[each.key].agent_runtime_id
+  )
+  # Pin to the current runtime version so endpoint follows version bumps.
+  # Without this the endpoint sticks at whichever version existed at create
+  # time and never picks up new images or env-var changes.
+  agent_runtime_version = try(
+    awscc_bedrockagentcore_runtime.runtime_code[each.key].agent_runtime_version,
+    awscc_bedrockagentcore_runtime.runtime_container[each.key].agent_runtime_version
   )
   tags = merge(local.merged_tags, each.value.tags)
 }

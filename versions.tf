@@ -7,7 +7,11 @@ terraform {
     }
     awscc = {
       source  = "hashicorp/awscc"
-      version = ">= 1.30.0"
+      # Upper bound: awscc 1.87.0 changed AWS::BedrockAgentCore::Gateway
+      # ProtocolType to a JSON-string type (jsontypes.NormalizedType), but the
+      # Read function returns the plain API value, which then fails the provider's
+      # own JSON validator on refresh. Pin below 1.87 until that's fixed upstream.
+      version = ">= 1.30.0, < 1.87.0"
     }
     random = {
       source  = "hashicorp/random"

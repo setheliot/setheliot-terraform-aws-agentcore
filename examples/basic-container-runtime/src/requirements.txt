@@ -2,3 +2,6 @@
 strands-agents==1.4.0
 strands-agents-tools==0.2.3
 bedrock-agentcore>=0.1.0
+# Playwright Python client only (no local Chromium needed; we connect to the
+# AgentCore-managed browser over CDP).
+playwright>=1.40.0
